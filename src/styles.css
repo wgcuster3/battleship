@@ -1,14 +1,309 @@
 /* styles.css */
+
+/* ---------- Theme ---------- */
+:root {
+  --bg: #0b1d33;
+  --surface: #13294a;
+  --surface-raised: #1c3863;
+  --text: #e8eef7;
+  --text-muted: #9fb3cf;
+  --accent: #f2a541;
+  --accent-text: #1a1200;
+
+  --water: #1f4e85;
+  --water-hover: #2d68aa;
+  --grid-line: #0b1d33;
+  --ship: #8a9bb0;
+  --miss: #5c7ea8;
+  --hit: #e5484d;
+  --sunk: #6b1f22;
+  --valid: #3fa06b;
+  --invalid: #b8434a;
+
+  --radius: 8px;
+  --cell-gap: 2px;
+}
+
+/* ---------- Base ---------- */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
 }
 
+h1, h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.5rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--surface-raised);
+}
+
+/* ---------- Layout ---------- */
 #content {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+}
+
+.status {
+  margin: 0;
+  min-height: 1.5em; /* keeps layout from jumping when the text is empty */
+  font-size: 1.125rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.boards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2rem;
+  width: 100%;
+}
+
+.board-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--secondary {
+  background: transparent;
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+.btn:focus-visible,
+.cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Ship placement ---------- */
+.placement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 40rem);
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+.placement[hidden] {
+  display: none;
+}
+
+.fleet-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fleet-item {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--surface-raised);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.fleet-item.is-current {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.fleet-item.is-placed {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.placement-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* ---------- Boards ---------- */
+.board {
+  /* JS can set --cols on the element to match a non-10 board:
+     el.style.setProperty("--cols", 8) */
+  --cols: 10;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: var(--cell-gap);
+  width: min(90vw, 24rem);
+  aspect-ratio: 1;
+  padding: var(--cell-gap);
+  background: var(--grid-line);
+  border: 2px solid var(--surface-raised);
+  border-radius: var(--radius);
+}
+
+/* Not this board's turn: dim it and block clicks. */
+.board.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* ---------- Cells ---------- */
+/* Each cell can be a <div> (your board) or a <button> (enemy board, so it's clickable
+   and keyboard-friendly). Both get class="cell". */
+.cell {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--water);
+  font: inherit;
+  color: inherit;
+}
+
+button.cell {
+  cursor: crosshair;
+}
+
+button.cell:hover:not(:disabled) {
+  background: var(--water-hover);
+}
+
+button.cell:disabled {
+  cursor: default;
+}
+
+.cell.is-ship {
+  background: var(--ship);
+}
+
+/* Miss: small dot */
+.cell.is-miss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: var(--miss);
+}
+
+/* Hit: red cell with an X */
+.cell.is-hit {
+  background: var(--hit);
+}
+
+.cell.is-hit::after {
+  content: "✕";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.6rem, 2.5vw, 1rem);
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Sunk: add alongside .is-hit for every cell of a sunk ship */
+.cell.is-sunk {
+  background: var(--sunk);
+}
+
+/* Placement preview while hovering your board during setup */
+.cell.is-preview-valid {
+  background: var(--valid);
+}
+
+.cell.is-preview-invalid {
+  background: var(--invalid);
+}
+
+/* ---------- Game over dialog ---------- */
+.game-over {
+  padding: 2rem 2.5rem;
+  border: 1px solid var(--surface-raised);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+}
+
+.game-over[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.game-over h2 {
+  font-size: 1.5rem;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.game-over::backdrop {
+  background: rgb(0 0 0 / 0.6);
 }

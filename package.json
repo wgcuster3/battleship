@@ -1,5 +1,5 @@
 {
-   "name": "webpack_template",
+   "name": "battleship",
    "version": "1.0.0",
    "description": "",
    "main": "src/index.js",
@@ -12,8 +12,10 @@
    "author": "",
    "license": "ISC",
    "devDependencies": {
+      "@babel/core": "^7.29.21",
       "@babel/preset-env": "^7.29.14",
       "@eslint/js": "^10.0.1",
+      "babel-jest": "^30.5.2",
       "css-loader": "^7.1.5",
       "eslint": "^10.15.0",
       "globals": "^17.14.0",

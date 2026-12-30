@@ -3,18 +3,53 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Battleship</title>
 </head>
 <body>
-    <header>
-        <nav>
-            <button id="home-btn">Home</button>
-        </nav>
+    <header class="site-header">
+        <h1>Battleship</h1>
+        <button id="new-game-btn" class="btn btn--secondary" type="button">New game</button>
     </header>
 
-    <div id="content">
-    
-    </div>
-    
+    <main id="content">
+        <!-- One line of feedback for the player: whose turn it is, hit/miss, errors. -->
+        <p id="status" class="status" aria-live="polite">Place your fleet to begin.</p>
+
+        <!-- Shown during setup, hidden once the game starts (toggle the `hidden` attribute). -->
+        <section id="placement" class="placement" aria-labelledby="placement-heading">
+            <h2 id="placement-heading">Place your fleet</h2>
+
+            <!-- Fill with one <li class="fleet-item"> per ship. Add .is-placed when it's on the board,
+                 .is-current for the ship being placed now. -->
+            <ul id="fleet-list" class="fleet-list"></ul>
+
+            <div class="placement-controls">
+                <button id="rotate-btn" class="btn btn--secondary" type="button">
+                    Direction: <span id="direction-label">Horizontal</span>
+                </button>
+                <button id="random-btn" class="btn btn--secondary" type="button">Randomize</button>
+                <button id="start-btn" class="btn" type="button" disabled>Start game</button>
+            </div>
+        </section>
+
+        <div class="boards">
+            <section class="board-panel" aria-labelledby="player-board-heading">
+                <h2 id="player-board-heading">Your waters</h2>
+                <!-- Cells are generated in JS. -->
+                <div id="player-board" class="board"></div>
+            </section>
+
+            <section class="board-panel" aria-labelledby="enemy-board-heading">
+                <h2 id="enemy-board-heading">Enemy waters</h2>
+                <div id="enemy-board" class="board"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Open with dialog.showModal(), close with dialog.close(). -->
+    <dialog id="game-over" class="game-over">
+        <h2 id="game-over-message">You win!</h2>
+        <button id="play-again-btn" class="btn" type="button">Play again</button>
+    </dialog>
 </body>
 </html>
